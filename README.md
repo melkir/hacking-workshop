@@ -1,6 +1,6 @@
 # Security Workshop
 
-This workshop is inspired from [Complete Ethical Hacking Bootcamp 2021: Zero to Mastery](https://www.udemy.com/course/complete-ethical-hacking-bootcamp-zero-to-mastery/).
+This workshop is inspired from the [Complete Ethical Hacking Bootcamp: Zero to Mastery](https://www.udemy.com/course/complete-ethical-hacking-bootcamp-zero-to-mastery/) course.
 
 > Learn Ethical Hacking + Penetration Testing! Use real techniques by black hat hackers then learn to defend against them!
 
@@ -8,20 +8,59 @@ Presentation PDF: https://drive.google.com/file/d/1INQJDxII_ktZ9v7_7kUisWQCjjjt-
 
 Wiki: https://github.com/melkir/hacking-workshop/wiki
 
-## Requirements
+> ⚠️ **Legal note:** only attack machines you own or are explicitly authorised to
+> test. Everything here targets your own lab.
 
-- [VirtualBox](https://www.virtualbox.org/wiki/Downloads)
-- [Metasploitable](https://github.com/rapid7/metasploitable3)
+## Choose your lab
 
-## Installation
+You need two things: an **attacker** box (Kali Linux) and a deliberately
+**vulnerable target** (Metasploitable 3). There are three ways to get them, from
+easiest to most faithful. Pick one.
 
-- [Kali Linux VirtualBox 64-Bit (OVA)](https://www.offensive-security.com/kali-linux-vm-vmware-virtualbox-image-download/#1572305786534-030ce714-cc3b)
+| Option | Setup | Apple Silicon (M1–M4) | All exploits work? |
+| --- | --- | --- | --- |
+| **A. Hosted** (TryHackMe / Hack The Box) | Nothing — runs in the browser | ✅ | ✅ |
+| **B. Docker** (this repo's `lab/`) | `docker-compose up` | ✅ (x86 target via emulation) | ⚠️ recon/web yes, memory exploits no |
+| **C. Local VMs** (VirtualBox / VMware / UTM) | Download + import images | ⚠️ needs x86 images / UTM | ✅ |
 
-Double click on the `kali-linux-2021.1-vbox-amd64.ova` file, this should open VirtualBox and create your first virtual machine. You can keep the default options.
+### A. Hosted (no install, recommended to start)
 
-- [metasploitable3#quick-start](https://github.com/rapid7/metasploitable3#quick-start)
+The quickest way to get a Kali box and vulnerable targets today is a hosted
+lab — you get a browser-based attacker machine and spin targets up on demand,
+nothing to install, works on any laptop including Apple Silicon:
 
-Follow the quick-start instructions that correspond to your operating system. For simplicity, we'll use the prebuit images.
+- [TryHackMe](https://tryhackme.com/) — guided rooms; search for *Metasploit*,
+  *Blue* (EternalBlue) and *Vulnversity*. The in-browser "AttackBox" replaces Kali.
+- [Hack The Box](https://www.hackthebox.com/) — a free tier plus the
+  [Academy](https://academy.hackthebox.com/) for structured paths.
+- [PortSwigger Web Security Academy](https://portswigger.net/web-security) —
+  free, best-in-class for the web chapter.
+
+### B. Docker (free, local, Apple-Silicon friendly)
+
+This repo ships a ready-made two-container lab (Kali + Metasploitable 3) that
+runs on any CPU. See **[`lab/`](./lab)** for the one-command quick start. Good
+for the information-gathering, scanning, vulnerability-analysis, SSH and
+web-application chapters. Note that `/proc`- and memory-based exploits (the
+ProFTPD `mod_copy` RCE, EternalBlue, BlueKeep) do **not** fire against an
+emulated x86 target — use option A or C for those.
+
+### C. Local VMs (full fidelity)
+
+The original setup, and the only local option where every exploit in the wiki
+works. Instructions below.
+
+- **Attacker:** [Kali Linux](https://www.kali.org/get-kali/). Download the
+  prebuilt **Virtual Machine** image for VirtualBox or VMware (x86), or the
+  **Apple Silicon (ARM64)** image to run under [UTM](https://mac.getutm.app/)
+  on a Mac. Default credentials are `kali` / `kali`.
+- **Target:** [Metasploitable 3](https://github.com/rapid7/metasploitable3).
+  Follow the project's [quick start](https://github.com/rapid7/metasploitable3#quick-start).
+  Metasploitable 3 is x86 only, so on Apple Silicon run it on a hosted/cloud
+  x86 host instead (or use option A/B).
+
+> The rest of this file covers the VirtualBox (option C) setup. If you picked
+> option A or B you can skip straight to the [Wiki](https://github.com/melkir/hacking-workshop/wiki/1.-Information-Gathering).
 
 ## Configuration
 
@@ -110,8 +149,9 @@ You are ready to take up the challenge, head over to the [Wiki](https://github.c
 
 **SSH (Optionnal)**
 
-If you are using a Windows 10 machine, please check if the OpenSSH client is installed.
-To do so, please follow the Microsoft's instructions located [here](https://docs.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse#install-openssh-using-windows-settings).
+The OpenSSH client ships with Windows 10/11 and macOS by default, so `ssh` is
+usually already available. If it is missing on Windows, follow Microsoft's
+instructions [here](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse).
 
 Then, you can configure port-forwarding (only required over NAT Network) in order to access to access remotly to the virtual machine terminal using your host machine.
 
